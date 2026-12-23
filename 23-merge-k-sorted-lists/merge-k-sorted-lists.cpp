@@ -9,38 +9,34 @@
  * };
  */
 
+#include <vector>
+using namespace std;
 class Solution {
 public:
+    ListNode* mergeTwoLists(ListNode* l1, ListNode* l2) {
+        if (!l1) return l2;
+        if (!l2) return l1;
+
+        if (l1->val < l2->val) {
+            l1->next = mergeTwoLists(l1->next, l2);
+            return l1;
+        } else {
+            l2->next = mergeTwoLists(l1, l2->next);
+            return l2;
+        }
+    }
+
     ListNode* mergeKLists(vector<ListNode*>& lists) {
+        if (lists.empty()) return nullptr;
+        return divideAndConquer(lists, 0, lists.size() - 1);
+    }
 
-        // Min heap
-        priority_queue<ListNode*, vector<ListNode*>,
-        function<bool(ListNode*, ListNode*)>> pq(
-            [](ListNode* a, ListNode* b) {
-                return a->val > b->val;
-            }
-        );
+    ListNode* divideAndConquer(vector<ListNode*>& lists, int left, int right) {
+        if (left == right) return lists[left];
 
-        for (ListNode* node : lists) {
-            if (node != nullptr) {
-                pq.push(node);
-            }
-        }
-
-        ListNode dummy(0);
-        ListNode* tail = &dummy;
-
-        while (!pq.empty()) {
-
-            ListNode* curr = pq.top();
-            pq.pop();
-            tail->next = curr;
-            tail = tail->next;
-            if (curr->next != nullptr) {
-                pq.push(curr->next);
-            }
-        }
-
-        return dummy.next;
+        int mid = left + (right - left) / 2;
+        ListNode* l1 = divideAndConquer(lists, left, mid);
+        ListNode* l2 = divideAndConquer(lists, mid + 1, right);
+        return mergeTwoLists(l1, l2);
     }
 };
