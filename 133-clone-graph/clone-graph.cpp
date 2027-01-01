@@ -19,30 +19,23 @@ public:
 };
 */
 
-
 class Solution {
 public:
-    unordered_map<Node*, Node*> visited;
+    unordered_map<Node*, Node*> mp;
 
     Node* cloneGraph(Node* node) {
+        if (!node) return nullptr;
 
-        if (node == nullptr)
-            return nullptr;
+        if (mp.count(node))
+            return mp[node];
 
-        if (visited.count(node))
-            return visited[node];
+        Node* copy = new Node(node->val);
+        mp[node] = copy;
 
-        // Create a new node
-        Node* clone = new Node(node->val);
-
-        // Store mapping
-        visited[node] = clone;
-
-        // Clone all neighbors
-        for (Node* neighbor : node->neighbors) {
-            clone->neighbors.push_back(cloneGraph(neighbor));
+        for (Node* nei : node->neighbors) {
+            copy->neighbors.push_back(cloneGraph(nei));
         }
 
-        return clone;
+        return copy;
     }
 };
